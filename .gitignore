@@ -1,0 +1,13 @@
+.env
+config/
+!config/.gitkeep
+frontend/node_modules/
+frontend/dist/
+installer/build/
+*.exe
+*.zip
+*.sha256.txt
+REMOTE_ACCESS_STATUS.md
+__pycache__/
+*.pyc
+.pytest_cache/
