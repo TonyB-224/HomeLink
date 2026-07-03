@@ -1,0 +1,6 @@
+fastapi==0.138.1
+uvicorn[standard]==0.49.0
+pydantic==2.13.4
+ping3==5.1.5
+wakeonlan==4.0.0
+python-multipart==0.0.32

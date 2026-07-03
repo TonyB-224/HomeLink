@@ -1,0 +1,48 @@
+services:
+  wg-easy:
+    image: ghcr.io/wg-easy/wg-easy:15
+    container_name: wg-easy
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    sysctls:
+      - net.ipv4.conf.all.src_valid_mark=1
+      - net.ipv4.ip_forward=1
+      - net.ipv6.conf.all.disable_ipv6=0
+      - net.ipv6.conf.all.forwarding=1
+      - net.ipv6.conf.default.forwarding=1
+    environment:
+      PORT: "51821"
+      HOST: "0.0.0.0"
+      INSECURE: "true"
+      INIT_ENABLED: "true"
+      INIT_USERNAME: "${WG_USERNAME}"
+      INIT_PASSWORD: "${WG_PASSWORD}"
+      INIT_HOST: "${WG_HOST}"
+      INIT_PORT: "${WG_PORT:-51820}"
+      INIT_DNS: "${WG_DEFAULT_DNS:-1.1.1.1}"
+      INIT_ALLOWED_IPS: "${WG_ALLOWED_IPS:-0.0.0.0/0}"
+    volumes:
+      - ./config/wg-easy:/etc/wireguard
+      - /lib/modules:/lib/modules:ro
+    ports:
+      - "${WG_PORT:-51820}:51820/udp"
+      - "${WG_UI_PORT:-51821}:51821/tcp"
+    restart: unless-stopped
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: homelink-dashboard
+    ports:
+      - "${DASHBOARD_PORT:-8000}:8000"
+    environment:
+      DB_PATH: /app/data/dashboard.db
+      WOL_BROADCAST: "${WOL_BROADCAST:-192.168.1.255}"
+      HOST_LAN_IP: "${HOST_LAN_IP:-192.168.1.100}"
+      HOST_MAC: "${HOST_MAC:-}"
+      DEFAULT_DEVICE_NAME: "${DEFAULT_DEVICE_NAME:-Main PC}"
+    volumes:
+      - ./config/dashboard:/app/data
+    restart: unless-stopped
